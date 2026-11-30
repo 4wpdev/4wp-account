@@ -15,7 +15,7 @@ Requires WordPress 6.4+ · Tested up to **7.1** · PHP 8.0+ · **Stable: 1.1.0**
 - **Membership / user account** — one page for guests (sign-in) and members (cabinet)
 - **User registration** — follows **Settings → General → Anyone can register**
 - **User profile** — configurable account menu (dashboard, WooCommerce, extras)
-- **Social login** — Google, GitHub, TikTok (live); Facebook and X (coming soon)
+- **Social login** — Google, GitHub, TikTok, Facebook (live); X (coming soon)
 - **Email/password** — first-class provider, no WooCommerce required
 - **Gutenberg blocks + shortcodes** — every block has a shortcode equivalent
 - **Appearance** — guest card background, border, radius; native / solid / icon social buttons
@@ -60,6 +60,7 @@ Register these in your provider console (copy the exact value from **Auth / Regi
 - Google: `{site}/wp-json/forwp-account/v1/callback/gmail`
 - GitHub: `{site}/wp-json/forwp-account/v1/callback/github`
 - TikTok: `{site}/wp-json/forwp-account/v1/callback/tiktok`
+- Facebook: `{site}/wp-json/forwp-account/v1/callback/facebook`
 
 ## FAQ
 
@@ -77,7 +78,7 @@ The **user profile** cabinet is the account page after login. Set the page in **
 
 ### Can members sign in with social networks?
 
-Yes. Google, GitHub, and TikTok are live when enabled. Facebook and X are coming soon. Buttons can use native brand colors and icons.
+Yes. Google, GitHub, TikTok, and Facebook are live when enabled. X is coming soon. Buttons can use native brand colors and icons.
 
 ### Are there Gutenberg blocks and shortcodes?
 
@@ -92,6 +93,12 @@ Only when a published account page already contains `forwp/account`, `forwp/auth
 No. Membership, user account, registration, social login, and blocks work without it.
 
 ## Changelog
+
+### 1.2.0
+
+- Facebook sign-in (Meta): Facebook Login or Facebook Login for Business (optional Configuration ID)
+- Facebook: Graph API v23.0; sign-in without email
+- TikTok: `user.info.basic` only; username field removed
 
 ### 1.1.0
 

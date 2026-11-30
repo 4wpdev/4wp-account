@@ -43,9 +43,9 @@ class AuthTab {
 			'facebook' => array(
 				'label'   => __( 'Facebook', '4wp-account' ),
 				'storage' => 'facebook',
-				'status'  => 'soon',
+				'status'  => 'active',
 				'type'    => ProviderSettings::TYPE_OAUTH,
-				'blurb'   => __( 'Meta app review blocked — later (YaKulinar).', '4wp-account' ),
+				'blurb'   => __( 'Meta app (Facebook Login or Facebook Login for Business). Paste App ID and Secret, then copy the Redirect URI.', '4wp-account' ),
 			),
 			'github'   => array(
 				'label'   => __( 'GitHub', '4wp-account' ),
@@ -192,6 +192,8 @@ class AuthTab {
 						self::render_github_fields();
 					} elseif ( 'tiktok' === $storage_key ) {
 						self::render_tiktok_fields();
+					} elseif ( 'facebook' === $storage_key ) {
+						self::render_facebook_fields();
 					}
 					?>
 				</div>
@@ -380,6 +382,32 @@ class AuthTab {
 	}
 
 	/**
+	 * Meta OAuth fields (App ID / Secret / optional Configuration ID).
+	 */
+	private static function render_facebook_fields(): void {
+		?>
+		<div class="forwp-account-field">
+			<label class="forwp-account-field__label" for="forwp_account_facebook_app_id"><?php esc_html_e( 'App ID', '4wp-account' ); ?></label>
+			<input type="text" class="regular-text" id="forwp_account_facebook_app_id" name="forwp_account_facebook_app_id" value="<?php echo esc_attr( get_option( 'forwp_account_facebook_app_id', '' ) ); ?>" autocomplete="off" />
+			<?php self::render_external_link_hint( __( 'App ID', '4wp-account' ), __( 'Meta for Developers', '4wp-account' ), 'https://developers.facebook.com/apps/' ); ?>
+		</div>
+		<div class="forwp-account-field">
+			<label class="forwp-account-field__label" for="forwp_account_facebook_app_secret"><?php esc_html_e( 'App Secret', '4wp-account' ); ?></label>
+			<input type="password" class="regular-text" id="forwp_account_facebook_app_secret" name="forwp_account_facebook_app_secret" value="<?php echo esc_attr( get_option( 'forwp_account_facebook_app_secret', '' ) ); ?>" autocomplete="new-password" />
+		</div>
+		<div class="forwp-account-field">
+			<label class="forwp-account-field__label" for="forwp_account_facebook_config_id"><?php esc_html_e( 'Configuration ID (optional)', '4wp-account' ); ?></label>
+			<input type="text" class="regular-text" id="forwp_account_facebook_config_id" name="forwp_account_facebook_config_id" value="<?php echo esc_attr( get_option( 'forwp_account_facebook_config_id', '' ) ); ?>" autocomplete="off" />
+			<p class="description"><?php esc_html_e( 'Only for Facebook Login for Business: Facebook Login for Business → Configurations (include email and public_profile). Leave empty for regular Facebook Login.', '4wp-account' ); ?></p>
+		</div>
+		<?php
+		self::render_redirect_uri_field(
+			'facebook',
+			__( 'Add this exact URL to Facebook Login → Settings → Valid OAuth Redirect URIs.', '4wp-account' )
+		);
+	}
+
+	/**
 	 * @param array<string, mixed> $post Raw POST.
 	 */
 	public static function save( array $post ): void {
@@ -415,6 +443,12 @@ class AuthTab {
 		}
 		if ( isset( $post['forwp_account_tiktok_client_secret'] ) ) {
 			update_option( 'forwp_account_tiktok_client_secret', sanitize_text_field( $post['forwp_account_tiktok_client_secret'] ) );
+		}
+		foreach ( array( 'app_id', 'app_secret', 'config_id' ) as $field ) {
+			$key = 'forwp_account_facebook_' . $field;
+			if ( isset( $post[ $key ] ) ) {
+				update_option( $key, sanitize_text_field( $post[ $key ] ) );
+			}
 		}
 
 		update_option( 'forwp_account_woocommerce_integration', ! empty( $post['forwp_account_woocommerce_integration'] ) ? '1' : '0' );

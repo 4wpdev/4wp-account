@@ -41,7 +41,7 @@ class ProviderSettings {
 			),
 			'facebook' => array(
 				'label'  => __( 'Facebook', '4wp-account' ),
-				'status' => 'soon',
+				'status' => 'active',
 				'type'   => self::TYPE_OAUTH,
 			),
 			'tiktok'   => array(

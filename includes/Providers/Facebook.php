@@ -28,25 +28,37 @@ class Facebook extends BaseProvider {
 	private static $instance = null;
 
 	/**
+	 * Graph API version.
+	 */
+	const GRAPH_VERSION = 'v23.0';
+
+	/**
 	 * Authorization endpoint
 	 *
 	 * @var string
 	 */
-	protected $authorization_endpoint = 'https://www.facebook.com/v18.0/dialog/oauth';
+	protected $authorization_endpoint = 'https://www.facebook.com/' . self::GRAPH_VERSION . '/dialog/oauth';
 
 	/**
 	 * Token endpoint
 	 *
 	 * @var string
 	 */
-	protected $token_endpoint = 'https://graph.facebook.com/v18.0/oauth/access_token';
+	protected $token_endpoint = 'https://graph.facebook.com/' . self::GRAPH_VERSION . '/oauth/access_token';
 
 	/**
 	 * User info endpoint
 	 *
 	 * @var string
 	 */
-	protected $user_info_endpoint = 'https://graph.facebook.com/v18.0/me';
+	protected $user_info_endpoint = 'https://graph.facebook.com/' . self::GRAPH_VERSION . '/me';
+
+	/**
+	 * Facebook Login for Business configuration ID (optional).
+	 *
+	 * @var string
+	 */
+	protected $config_id = '';
 
 	/**
 	 * Get provider instance
@@ -68,6 +80,7 @@ class Facebook extends BaseProvider {
 		$this->provider_name = 'Facebook';
 		$this->client_id     = $this->get_option( 'app_id' );
 		$this->client_secret = $this->get_option( 'app_secret' );
+		$this->config_id     = trim( (string) $this->get_option( 'config_id' ) );
 		$this->redirect_uri  = $this->get_redirect_uri();
 		$this->scopes        = [ 'email', 'public_profile' ];
 	}
@@ -96,10 +109,17 @@ class Facebook extends BaseProvider {
 		$params = [
 			'client_id'     => $this->client_id,
 			'redirect_uri'  => $this->redirect_uri,
-			'scope'         => implode( ',', $this->scopes ),
 			'response_type' => 'code',
 			'state'         => $state,
 		];
+
+		// Facebook Login for Business: permissions come from the configuration.
+		// Facebook Login (consumer): permissions come from scope.
+		if ( '' !== $this->config_id ) {
+			$params['config_id'] = $this->config_id;
+		} else {
+			$params['scope'] = implode( ',', $this->scopes );
+		}
 
 		return $this->authorization_endpoint . '?' . http_build_query( $params );
 	}
@@ -130,10 +150,14 @@ class Facebook extends BaseProvider {
 			return $user_info;
 		}
 
+		if ( empty( $user_info['id'] ) ) {
+			return new \WP_Error( 'api_error', __( 'Facebook did not return a user ID.', '4wp-account' ) );
+		}
+
 		// Create or update user
 		$user_data = [
 			'id'         => $user_info['id'],
-			'email'      => $user_info['email'] ?? '',
+			'email'      => ! empty( $user_info['email'] ) ? $user_info['email'] : $this->placeholder_email( (string) $user_info['id'] ),
 			'name'       => $user_info['name'] ?? '',
 			'first_name' => $user_info['first_name'] ?? '',
 			'last_name'  => $user_info['last_name'] ?? '',
@@ -230,7 +254,7 @@ class Facebook extends BaseProvider {
 				'type'         => 'large',
 				'access_token' => $access_token,
 			],
-			"https://graph.facebook.com/v18.0/{$user_id}/picture"
+			'https://graph.facebook.com/' . self::GRAPH_VERSION . '/' . rawurlencode( (string) $user_id ) . '/picture'
 		);
 
 		$response = wp_remote_get( $url, [ 'redirection' => 0 ] );
@@ -253,9 +277,17 @@ class Facebook extends BaseProvider {
 	protected function get_redirect_uri() {
 		return OAuthUrls::callback_url( $this->provider_id );
 	}
+
+	/**
+	 * Email may be missing (phone-only account or permission declined) — keep a stable unique address.
+	 *
+	 * @param string $facebook_id App-scoped Facebook user ID.
+	 */
+	private function placeholder_email( string $facebook_id ): string {
+		$host = wp_parse_url( home_url(), PHP_URL_HOST );
+		$host = is_string( $host ) && '' !== $host ? $host : 'example.com';
+		$hash = substr( md5( $facebook_id ), 0, 16 );
+
+		return 'facebook-' . $hash . '@' . $host;
+	}
 }
-
-
-
-
-

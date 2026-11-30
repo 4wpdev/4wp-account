@@ -4,7 +4,7 @@ Tags: membership, user-profile, user-account, user-registration
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,8 +30,8 @@ Source code: [github.com/4wpdev/4wp-account](https://github.com/4wpdev/4wp-accou
 
 Enable providers under **4WP Account → Auth / Register**:
 
-* **Live:** email/password, Google, GitHub, TikTok
-* **Coming soon:** Facebook, X
+* **Live:** email/password, Google, GitHub, TikTok, Facebook
+* **Coming soon:** X
 
 Buttons can use native brand colors and icons, a solid fill, or icon-only.
 
@@ -83,9 +83,9 @@ This plugin connects to third-party OAuth providers when a visitor starts social
 * **Terms:** [TikTok Terms of Service](https://www.tiktok.com/legal/terms-of-service)
 * **Privacy:** [TikTok Privacy Policy](https://www.tiktok.com/legal/privacy-policy)
 
-= Meta (Facebook) — planned =
+= Meta (Facebook) =
 
-* **When:** Not enabled in this release. Listed in admin as *coming soon*.
+* **When:** User clicks Facebook sign-in; server exchanges the code and reads id, name, email and picture (enable in Auth / Register). Works with Facebook Login and Facebook Login for Business (optional Configuration ID).
 * **Terms:** [Meta Platform Terms](https://developers.facebook.com/terms/)
 * **Privacy:** [Meta Privacy Policy](https://www.facebook.com/privacy/policy/)
 
@@ -94,7 +94,7 @@ This plugin connects to third-party OAuth providers when a visitor starts social
 1. Upload the plugin to `/wp-content/plugins/4wp-account/` or install from the Plugins screen.
 2. Activate **4WP Account**.
 3. Open **4WP Account → Auth / Register** — enable email/password and any social networks, then paste OAuth credentials.
-4. Copy each **Redirect URI** from settings into the Google, GitHub, or TikTok app.
+4. Copy each **Redirect URI** from settings into the Google, GitHub, TikTok, or Meta app.
 5. Create a page, add the **Account** block (`forwp/account`) or `[forwp_account]`, then select that page under **Settings → Pages**.
 6. Optional: add **Account Menu** to the header; style the guest card under **Appearance**.
 
@@ -114,7 +114,7 @@ The **user profile** (cabinet) is the same account page after login: left menu p
 
 = Can members sign in with social networks? =
 
-Yes. **Social login** is first-class next to email/password: Google, GitHub, and TikTok are live when you enable them under **Auth / Register**. Facebook and X are listed as coming soon. Buttons can use native brand colors and icons.
+Yes. **Social login** is first-class next to email/password: Google, GitHub, TikTok, and Facebook are live when you enable them under **Auth / Register**. X is listed as coming soon. Buttons can use native brand colors and icons.
 
 = Are there Gutenberg blocks and shortcodes? =
 
@@ -141,6 +141,11 @@ No. Email/password, social login, the account page, and Gutenberg blocks work wi
 5. Admin — Settings → Pages (account page and wp-login replacement).
 
 == Changelog ==
+
+= 1.2.0 =
+* Facebook sign-in (Meta): App ID / App Secret, Redirect URI; works with Facebook Login and Facebook Login for Business (optional Configuration ID).
+* Facebook: Graph API v23.0; sign-in works when Meta returns no email.
+* TikTok: request only `user.info.basic` fields; username field removed.
 
 = 1.1.1 =
 * Hotfix: ship the full Auth module and production Composer `vendor/` in the WordPress.org package (incomplete 1.1.0 ZIP could fatal on activate).
