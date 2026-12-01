@@ -29,3 +29,5 @@ composer.lock
 
 # Dev-only Composer packages — strip before ZIP (see release commands).
 # Full vendor/ is rebuilt with: composer install --no-dev --optimize-autoloader
+
+assets/images/
